@@ -1,7 +1,26 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useLayoutEffect, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { PlayingCard, JokerCard, type Suit } from '../components/PlayingCard'
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion'
+import { PlayingCard, JokerCard, CardBack, type Suit } from '../components/PlayingCard'
 import SectionLabel from '../components/SectionLabel'
+import FullStory from '../components/FullStory'
+import { SOCIALS } from '../components/socials'
+import {
+  FlipCard,
+  FloatingSuits,
+  LetterRise,
+  Parallax,
+  Reveal,
+  RoleSwap,
+  Spotlight,
+  Stagger,
+  StaggerItem,
+  WordReveal,
+} from '../components/magic'
+import { useMediaQuery } from '../hooks/useMediaQuery'
+
+const MONO = 'ui-monospace, Consolas, monospace'
+const EASE = [0.2, 0, 0, 1] as const
 
 const STATS = [
   { value: '7+',   label: 'yrs freelancing' },
@@ -27,7 +46,7 @@ function AnimatedStat({ value, label }: { value: string; label: string }) {
         const numeric = parseFloat(value.replace(/[^0-9.]/g, ''))
         const suffix = value.replace(/[0-9.]/g, '')
         const isDecimal = value.includes('.')
-        const duration = 1200
+        const duration = 1400
         const start = performance.now()
         const tick = (now: number) => {
           const progress = Math.min((now - start) / duration, 1)
@@ -45,8 +64,8 @@ function AnimatedStat({ value, label }: { value: string; label: string }) {
 
   return (
     <div ref={ref} className="space-y-1">
-      <p className="text-3xl font-medium tabular-nums" style={{ color: 'var(--gold)' }}>{display}</p>
-      <p className="text-xs text-[var(--text-sec)]">{label}</p>
+      <p className="font-serif tabular-nums" style={{ color: 'var(--gold)', fontSize: 'clamp(2.5rem, 6vw, 4rem)', lineHeight: 1, letterSpacing: '-0.03em' }}>{display}</p>
+      <p className="text-xs text-[var(--muted)]" style={{ fontFamily: MONO }}>{label}</p>
     </div>
   )
 }
@@ -58,24 +77,19 @@ const terminal = [
   { prompt: '$ cat open_to.txt', out: 'cybersecurity · AI engineering · full-stack freelance · freelance design · photography gigs' },
 ]
 
-// Logo-only stack slider — [file in /public/skills, label for alt/title]
-const STACK_ROW_1: [string, string][] = [
-  ['react', 'React / React Native'], ['typescript', 'TypeScript'], ['javascript', 'JavaScript'], ['nodejs', 'Node.js'],
-  ['csharp', 'C#'], ['dotnetcore', '.NET / ASP.NET Core / EF Core'], ['python', 'Python'], ['java', 'Java'],
-  ['cplusplus', 'C++'], ['php', 'PHP'], ['mysql', 'MySQL'], ['sqlserver', 'SQL Server'], ['firebase', 'Firebase'],
-  ['supabase', 'Supabase'], ['expo', 'Expo'], ['databricks', 'Databricks'], ['linux', 'Linux'],
-]
-const STACK_ROW_2: [string, string][] = [
-  ['tailwindcss', 'TailwindCSS'], ['vite', 'Vite'], ['git', 'Git'], ['github', 'GitHub'], ['githubactions', 'GitHub Actions'],
-  ['githubcopilot', 'GitHub Copilot'], ['docker', 'Docker'], ['azure', 'Microsoft Azure'], ['azuredevops', 'Azure DevOps'],
-  ['aws', 'AWS'], ['terraform', 'Terraform'], ['reactrouter', 'React Router'], ['framermotion', 'Framer Motion'], ['gsap', 'GSAP'],
-  ['jwt', 'JWT'], ['splunk', 'Splunk'], ['wireshark', 'Wireshark'], ['powershell', 'PowerShell'],
-  ['photoshop', 'Photoshop'], ['illustrator', 'Illustrator'], ['affinity', 'Affinity Designer'], ['premiere', 'Premiere Pro'],
-  ['davinci', 'DaVinci Resolve'], ['lightroom', 'Lightroom'], ['figma', 'Figma'], ['canva', 'Canva'], ['aftereffects', 'After Effects'],
-]
-
-
-const STACK_NAME: Record<string, string> = Object.fromEntries([...STACK_ROW_1, ...STACK_ROW_2])
+// Logo-only stack — [file in /public/skills, label for alt/title]
+const STACK_NAME: Record<string, string> = {
+  react: 'React / React Native', typescript: 'TypeScript', javascript: 'JavaScript', nodejs: 'Node.js',
+  csharp: 'C#', dotnetcore: '.NET / ASP.NET Core / EF Core', python: 'Python', java: 'Java',
+  cplusplus: 'C++', php: 'PHP', mysql: 'MySQL', sqlserver: 'SQL Server', firebase: 'Firebase',
+  supabase: 'Supabase', expo: 'Expo', databricks: 'Databricks', linux: 'Linux',
+  tailwindcss: 'TailwindCSS', vite: 'Vite', git: 'Git', github: 'GitHub', githubactions: 'GitHub Actions',
+  githubcopilot: 'GitHub Copilot', docker: 'Docker', azure: 'Microsoft Azure', azuredevops: 'Azure DevOps',
+  aws: 'AWS', terraform: 'Terraform', reactrouter: 'React Router', framermotion: 'Framer Motion', gsap: 'GSAP',
+  jwt: 'JWT', splunk: 'Splunk', wireshark: 'Wireshark', powershell: 'PowerShell',
+  photoshop: 'Photoshop', illustrator: 'Illustrator', affinity: 'Affinity Designer', premiere: 'Premiere Pro',
+  davinci: 'DaVinci Resolve', lightroom: 'Lightroom', figma: 'Figma', canva: 'Canva', aftereffects: 'After Effects',
+}
 
 const STACK_GROUPS: { label: string; files: string[] }[] = [
   { label: 'Frontend', files: ['react', 'typescript', 'javascript', 'tailwindcss', 'vite', 'reactrouter', 'framermotion', 'gsap', 'expo'] },
@@ -87,6 +101,8 @@ const STACK_GROUPS: { label: string; files: string[] }[] = [
 
 const ROLES = ['Cybersecurity', 'Full-stack dev', 'Photographer', 'Videographer', 'Editor', 'Graphic designer', 'AI engineering']
 
+const SWAP = ['an engineer.', 'a defender.', 'a photographer.', 'a designer.', 'all of it.']
+
 const HAND: { rank: string; suit: Suit; title: string; desc: string }[] = [
   { rank: 'Q', suit: '♥', title: 'Photography', desc: 'Weddings, events, products, corporate shoots' },
   { rank: 'J', suit: '♦', title: 'Graphic design', desc: 'Branding, social media, print, jersey artwork' },
@@ -97,307 +113,449 @@ const HAND: { rank: string; suit: Suit; title: string; desc: string }[] = [
 
 const HAND_ROTATE = [-15, -9, -3, 3, 9, 15]
 
-
 const TEASER_PROJECTS = [
   { title: 'Dewasa 101', note: 'Personal finance tracker, AWS infra from scratch', image: '/projects/dewasa.png' },
   { title: 'Hootang', note: 'Expense and IOU tracker, installable PWA', image: '/projects/hootang.png' },
   { title: 'myRoda', note: 'Vehicle maintenance and fuel tracker', image: '/projects/myroda.png' },
 ]
 
-const TEASER_PHOTOS = ['/1.png', '/3.png', '/5.png', '/6.png']
+const TEASER_PHOTOS = [
+  { src: '/1.png', speed: 1.2 },
+  { src: '/3.png', speed: -0.6 },
+  { src: '/5.png', speed: 1.6 },
+  { src: '/6.png', speed: -1 },
+]
+
+const ACTS = [
+  { n: '01', title: 'Engineering', body: 'React, TypeScript, C# and .NET, shipped through Docker and Azure. I joined Access as an Associate Project Coordinator and moved into real engineering work.' },
+  { n: '02', title: 'Security', body: 'Joining ExxonMobil as a Cybersecurity Technologist. A home SOC lab with Sigma and Splunk rules, mapped to MITRE ATT&CK and checked in Python.' },
+  { n: '03', title: 'Creative', body: 'Photographer since 2018, video editor, and founder of Blugrafix, my graphic design and jersey printing business.' },
+]
+
+// ── Hero: a full-screen red stage that pins, then shrinks away as you scroll ──
+function Hero() {
+  const ref = useRef<HTMLElement>(null)
+  const desktop = useMediaQuery('(min-width: 768px)')
+  const reduce = useReducedMotion()
+  const pinned = desktop && !reduce
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.86])
+  const radius = useTransform(scrollYProgress, [0, 1], [0, 48])
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, -140])
+  const contentOpacity = useTransform(scrollYProgress, [0.35, 1], [1, 0])
+  const leftX = useTransform(scrollYProgress, [0, 1], [-70, -520])
+  const rightX = useTransform(scrollYProgress, [0, 1], [70, 520])
+  const leftRot = useTransform(scrollYProgress, [0, 1], [-12, -70])
+  const rightRot = useTransform(scrollYProgress, [0, 1], [12, 70])
+
+  const enter = (delay: number) =>
+    reduce ? {} : { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, delay, ease: EASE } }
+
+  return (
+    <section ref={ref} className="full-bleed -mt-8 sm:-mt-12 relative md:h-[180vh]">
+      <div className="md:sticky md:top-0 md:h-screen md:overflow-hidden">
+        <motion.div
+          className="on-red relative md:h-full overflow-hidden flex items-center"
+          style={pinned ? { scale, borderRadius: radius } : undefined}
+        >
+          <Spotlight />
+          <FloatingSuits progress={scrollYProgress} />
+
+          <motion.div
+            className="relative z-10 w-full max-w-[960px] mx-auto px-4 py-14 sm:py-20 md:pt-6 md:pb-32 flex flex-col md:flex-row md:items-center gap-8 sm:gap-12"
+            style={pinned ? { y: contentY, opacity: contentOpacity } : undefined}
+          >
+            <div className="relative z-20 flex-1 space-y-5 sm:space-y-6 min-w-0">
+              <motion.p className="text-xs" style={{ fontFamily: MONO, color: 'var(--muted)' }} {...enter(0.1)}>
+                <span style={{ color: 'var(--accent)' }}>//</span> portfolio 2026 · nothing up my sleeve
+              </motion.p>
+
+              <div className="space-y-4">
+                <h1 className="font-serif" style={{ fontSize: 'clamp(3rem, 13vw, 8rem)', fontWeight: 500, lineHeight: 0.92, letterSpacing: '-0.04em', color: 'var(--text-pri)' }}>
+                  <LetterRise text="Amirul" delay={0.15} />
+                  <span className="flex items-baseline">
+                    <LetterRise text="Hakimi" delay={0.4} />
+                    <motion.span
+                      style={{ color: 'var(--gold-on-red)' }}
+                      initial={reduce ? false : { opacity: 0, scale: 0 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.5, delay: 0.95, ease: [0.3, 1.6, 0.5, 1] }}
+                    >
+                      .
+                    </motion.span>
+                  </span>
+                </h1>
+                <motion.p className="text-base sm:text-lg text-[var(--text-sec)] max-w-prose" {...enter(0.7)}>
+                  Software engineer in Malaysia, moving into cybersecurity. I also design, shoot and edit.
+                </motion.p>
+              </div>
+
+              <motion.p className="text-sm text-[var(--text-sec)]" {...enter(0.8)}>{ROLES.join(' · ')}</motion.p>
+
+              <motion.p className="flex items-start gap-2 text-sm text-[var(--text-pri)]" {...enter(0.9)}>
+                <span className="sec-dot sec-dot-live mt-1.5 shrink-0" aria-hidden="true" />
+                Joining ExxonMobil as Cybersecurity Technologist - Advanced, Dec 2026
+              </motion.p>
+
+              <motion.div className="flex items-center gap-3 flex-wrap" {...enter(1)}>
+                <a
+                  href="mailto:amirulxhakimi@gmail.com"
+                  className="px-5 py-2.5 rounded-lg text-sm font-medium transition-transform duration-150 hover:-translate-y-0.5 active:scale-95"
+                  style={{ background: 'var(--accent-fill)', color: 'var(--on-accent)' }}
+                >
+                  Email me
+                </a>
+                <a
+                  href="/AmirulHakimiCV.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-5 py-2.5 rounded-lg text-sm text-[var(--text-pri)] border border-[var(--border)] hover:border-[var(--border-hover)] transition-colors duration-150"
+                >
+                  Open CV
+                </a>
+                <div className="flex items-center gap-1">
+                  {SOCIALS.map(({ label, href, icon }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target={href.startsWith('mailto') ? undefined : '_blank'}
+                      rel="noopener noreferrer"
+                      aria-label={label}
+                      className="w-9 h-9 rounded-lg flex items-center justify-center text-[var(--text-sec)] hover:text-[var(--text-pri)] hover:bg-[rgba(var(--border-rgb),0.15)] transition-colors duration-150"
+                    >
+                      {icon}
+                    </a>
+                  ))}
+                </div>
+              </motion.div>
+            </div>
+
+            <div className="shrink-0 w-full md:w-64 space-y-3">
+              <div className="relative">
+                {/* Two face-down cards peek out from behind the photo, then fly off as you scroll. */}
+                {pinned && (
+                  <>
+                    <motion.div className="absolute inset-y-6 inset-x-4" style={{ x: leftX, rotate: leftRot }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1, duration: 0.6 }}>
+                      <CardBack className="w-full h-full !rounded-2xl" />
+                    </motion.div>
+                    <motion.div className="absolute inset-y-6 inset-x-4" style={{ x: rightX, rotate: rightRot }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2, duration: 0.6 }}>
+                      <CardBack className="w-full h-full !rounded-2xl" />
+                    </motion.div>
+                  </>
+                )}
+                <motion.div
+                  className="relative rounded-2xl overflow-hidden border border-[var(--border)] h-64 sm:h-80 md:h-[24rem]"
+                  initial={reduce ? false : { opacity: 0, rotateY: 90 }}
+                  animate={{ opacity: 1, rotateY: 0 }}
+                  transition={{ duration: 0.9, delay: 0.5, ease: EASE }}
+                  style={{ transformPerspective: 1000 }}
+                >
+                  <img src="/avatar.jpg" alt="Amirul Hakimi" className="w-full h-full object-cover object-top" />
+                </motion.div>
+              </div>
+              <motion.div className="space-y-2" {...enter(1.2)}>
+                {[
+                  { src: '/arsenal.png', alt: 'Arsenal', title: 'Arsenal FC', sub: 'Die-hard gooner' },
+                  { src: '/merccedes.png', alt: 'Mercedes', title: 'Mercedes AMG F1', sub: 'Silver arrows' },
+                ].map(({ src, alt, title, sub }) => (
+                  <div key={title} className="flex items-center gap-3">
+                    <span className="w-9 h-7 rounded bg-white flex items-center justify-center shrink-0">
+                      <img src={src} alt={alt} className="w-6 h-4 object-contain" />
+                    </span>
+                    <p className="text-xs text-[var(--text-pri)]">{title}<span className="text-[var(--muted)]"> · {sub}</span></p>
+                  </div>
+                ))}
+              </motion.div>
+            </div>
+          </motion.div>
+
+        </motion.div>
+      </div>
+    </section>
+  )
+}
+
+// ── Selected work: pins, then slides sideways while you scroll down ──────────
+function WorkTrack() {
+  const ref = useRef<HTMLElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const reduce = useReducedMotion()
+  const [distance, setDistance] = useState(0)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  const x = useTransform(scrollYProgress, [0, 1], [0, -distance])
+
+  useLayoutEffect(() => {
+    const track = trackRef.current
+    if (!track) return
+    const ro = new ResizeObserver(() => setDistance(Math.max(0, track.scrollWidth - window.innerWidth)))
+    ro.observe(track)
+    return () => ro.disconnect()
+  }, [])
+
+  const header = (
+    <div className="flex items-baseline justify-between gap-4">
+      <SectionLabel>Selected work</SectionLabel>
+      <Link to="/projects" className="text-xs text-[var(--text-sec)] hover:text-[var(--accent)] transition-colors duration-150">All projects →</Link>
+    </div>
+  )
+
+  if (reduce) {
+    return (
+      <section className="space-y-6">
+        {header}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          {TEASER_PROJECTS.map((p) => <ProjectCard key={p.title} {...p} />)}
+        </div>
+      </section>
+    )
+  }
+
+  return (
+    <section ref={ref} className="full-bleed relative" style={{ height: `calc(100vh + ${distance}px)` }}>
+      <div className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center gap-8 pb-24">
+        <div className="max-w-[960px] w-full mx-auto px-4 space-y-4">
+          {header}
+          <h2 className="font-serif" style={{ fontSize: 'clamp(2.25rem, 6vw, 4rem)', lineHeight: 1, letterSpacing: '-0.03em', fontWeight: 500 }}>
+            Things I pulled out of the hat<span style={{ color: 'var(--accent)' }}>.</span>
+          </h2>
+        </div>
+        <motion.div ref={trackRef} style={{ x }} className="flex gap-6 w-max px-[max(1rem,calc(50vw-464px))]">
+          {TEASER_PROJECTS.map((p, i) => (
+            <div key={p.title} className="shrink-0" style={{ width: 'min(78vw, 520px, calc((100svh - 400px) * 4 / 3))' }}>
+              <ProjectCard {...p} index={i + 1} total={TEASER_PROJECTS.length} />
+            </div>
+          ))}
+          <Link
+            to="/projects"
+            className="w-[60vw] sm:w-[320px] shrink-0 aspect-[4/3] rounded-2xl border border-dashed border-[var(--border-hover)] flex flex-col items-center justify-center gap-3 text-[var(--text-sec)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-colors duration-200"
+          >
+            <span className="font-serif text-5xl">♠</span>
+            <span className="text-sm">See every project →</span>
+          </Link>
+        </motion.div>
+      </div>
+    </section>
+  )
+}
+
+function ProjectCard({ title, note, image, index, total }: { title: string; note: string; image: string; index?: number; total?: number }) {
+  return (
+    <Link to="/projects" className="group block space-y-4">
+      <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] group-hover:border-[var(--border-hover)] transition-colors duration-200">
+        <img src={image} alt={`${title} screenshot`} loading="lazy" className="w-full aspect-[4/3] object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105" />
+        <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" style={{ background: 'linear-gradient(to top, rgba(10,26,51,0.6), transparent 50%)' }} />
+      </div>
+      <div className="flex items-start justify-between gap-4">
+        <span>
+          <span className="block font-serif text-2xl text-[var(--text-pri)] group-hover:text-[var(--accent)] transition-colors duration-150">{title}</span>
+          <span className="block text-sm text-[var(--text-sec)] mt-1">{note}</span>
+        </span>
+        {index && (
+          <span className="text-xs tabular-nums shrink-0 pt-2" style={{ fontFamily: MONO, color: 'var(--muted)' }}>
+            {String(index).padStart(2, '0')} / {String(total).padStart(2, '0')}
+          </span>
+        )}
+      </div>
+    </Link>
+  )
+}
+
+// ── Work with me: the cards start as one deck and get dealt into a fan ───────
+function DealtCard({ progress, i, total, children }: { progress: MotionValue<number>; i: number; total: number; children: ReactNode }) {
+  const c = i - (total - 1) / 2
+  const start = i * 0.06
+  const x = useTransform(progress, [start, start + 0.55], [0, c * 150])
+  const y = useTransform(progress, [start, start + 0.55], [40, Math.abs(c) * 12])
+  const rotate = useTransform(progress, [start, start + 0.55], [0, HAND_ROTATE[i]])
+  const rotateY = useTransform(progress, [start + 0.2, start + 0.6], [180, 0])
+  const face = { backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' } as const
+  return (
+    <motion.div
+      className="absolute left-1/2 top-0 -ml-[88px] w-44 hover:!z-20"
+      style={{ x, y, rotate, rotateY, zIndex: i, transformStyle: 'preserve-3d', transformPerspective: 1200 }}
+    >
+      <div style={face}>{children}</div>
+      <div className="absolute inset-0" style={{ ...face, transform: 'rotateY(180deg)' }}>
+        <CardBack className="w-full h-full !rounded-2xl" />
+      </div>
+    </motion.div>
+  )
+}
+
+function DealtHand() {
+  const ref = useRef<HTMLDivElement>(null)
+  const wide = useMediaQuery('(min-width: 768px)')
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.95', 'start 0.25'] })
+
+  const cards = [
+    ...HAND.map((card) => <PlayingCard key={card.title} {...card} rotate={0} />),
+    <JokerCard key="joker" rotate={0} caption="wildcard" />,
+  ]
+
+  if (!wide || reduce) {
+    return (
+      <Stagger className="grid grid-cols-2 gap-4" gap={0.08}>
+        {cards.map((card, i) => <StaggerItem key={i}>{card}</StaggerItem>)}
+      </Stagger>
+    )
+  }
+
+  return (
+    <div ref={ref} className="relative h-[300px]" style={{ perspective: 1400 }}>
+      {cards.map((card, i) => (
+        <DealtCard key={i} progress={scrollYProgress} i={i} total={cards.length}>{card}</DealtCard>
+      ))}
+    </div>
+  )
+}
+
+// ── Pick a card: three face-down cards hide the ways to reach me ─────────────
+const PICKS = [
+  { rank: 'A', suit: '♥' as Suit, label: 'Email', value: 'amirulxhakimi\u200b@gmail.com', href: 'mailto:amirulxhakimi@gmail.com', rotate: -6 },
+  { rank: 'K', suit: '♠' as Suit, label: 'Résumé', value: 'Open my CV', href: '/AmirulHakimiCV.pdf', rotate: 0 },
+  { rank: 'Q', suit: '♦' as Suit, label: 'LinkedIn', value: 'Connect with me', href: 'https://www.linkedin.com/in/amrlhakimii/', rotate: 6 },
+]
+
+function PickACard() {
+  return (
+    <section className="space-y-10 text-center">
+      <Reveal className="space-y-3">
+        <p className="text-xs" style={{ fontFamily: MONO, color: 'var(--muted)' }}><span style={{ color: 'var(--accent)' }}>//</span> the finale</p>
+        <h2 className="font-serif" style={{ fontSize: 'clamp(2.5rem, 8vw, 5rem)', lineHeight: 0.95, letterSpacing: '-0.035em', fontWeight: 500 }}>
+          Pick a card<span style={{ color: 'var(--accent)' }}>.</span>
+        </h2>
+        <p className="text-sm text-[var(--text-sec)]">Any card. Each one hides a way to reach me.</p>
+      </Reveal>
+      <Stagger className="grid grid-cols-3 gap-3 sm:gap-8 max-w-xl mx-auto" gap={0.12}>
+        {PICKS.map(({ rank, suit, label, value, href, rotate }) => {
+          const red = suit === '♥' || suit === '♦'
+          return (
+            <StaggerItem key={label}>
+              <FlipCard
+                label={`Flip the card to reveal my ${label}`}
+                rotate={rotate}
+                back={<CardBack className="w-full h-full !rounded-2xl" />}
+                front={
+                  <a
+                    href={href}
+                    target={href.startsWith('mailto') ? undefined : '_blank'}
+                    rel="noopener noreferrer"
+                    className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center gap-2 p-3 text-center"
+                    style={{ background: '#f6f3ec', border: '1px solid #0a1a33', color: red ? '#c8102e' : '#0a1a33' }}
+                  >
+                    <span className="absolute top-2 left-3 font-serif text-base leading-none">{rank}<br />{suit}</span>
+                    <span className="font-serif text-4xl sm:text-5xl">{suit}</span>
+                    <span className="text-[11px] uppercase tracking-widest" style={{ color: '#3d3a33', fontFamily: MONO }}>{label}</span>
+                    <span className="text-[11px] sm:text-sm font-medium break-words" style={{ color: '#0a1a33' }}>{value}</span>
+                  </a>
+                }
+              />
+            </StaggerItem>
+          )
+        })}
+      </Stagger>
+    </section>
+  )
+}
 
 export default function About() {
   return (
-    <div className="space-y-10 sm:space-y-16">
+    <div className="space-y-20 sm:space-y-32">
 
-      <header className="on-red fade-up fade-up-1 rounded-3xl p-5 sm:p-10 sm:-mx-8">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-10">
+      <Hero />
 
-          <div className="flex-1 space-y-5 sm:space-y-6 min-w-0">
-            <p className="text-xs" style={{ fontFamily: 'ui-monospace, Consolas, monospace', color: 'var(--muted)' }}>
-              <span style={{ color: 'var(--accent)' }}>//</span> portfolio 2026
-            </p>
-
-            <div className="space-y-3">
-              <h1 className="font-serif" style={{ fontSize: 'clamp(3rem, 14vw, 6.5rem)', fontWeight: 500, lineHeight: 0.95, letterSpacing: '-0.035em', color: 'var(--text-pri)' }}>
-                Amirul<br />Hakimi<span style={{ color: 'var(--gold-on-red)' }}>.</span>
-              </h1>
-              <p className="text-base text-[var(--text-sec)] max-w-prose">
-                Software engineer in Malaysia, moving into cybersecurity. I also design, shoot and edit.
-              </p>
-            </div>
-
-            <p className="text-sm text-[var(--text-sec)]">
-              {ROLES.join(' · ')}
-            </p>
-
-            <p className="flex items-start gap-2 text-sm text-[var(--text-pri)]">
-              <span className="sec-dot mt-1.5 shrink-0" aria-hidden="true" />
-              Joining ExxonMobil as Cybersecurity Technologist - Advanced, Dec 2026
-            </p>
-
-            <div className="flex items-center gap-3 flex-wrap">
-              <a
-                href="mailto:amirulxhakimi@gmail.com"
-                className="px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-150"
-                style={{ background: 'var(--accent-fill)', color: 'var(--on-accent)' }}
-              >
-                Email me
-              </a>
-              <a
-                href="/AmirulHakimiCV.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2 rounded-lg text-sm text-[var(--text-pri)] border border-[var(--border)] hover:border-[var(--border-hover)] transition-colors duration-150"
-              >
-                Open CV
-              </a>
-              <div className="flex items-center gap-1">
-              {[
-                {
-                  label: 'GitHub',
-                  href: 'https://github.com/amrlhakimii',
-                  icon: (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
-                    </svg>
-                  ),
-                },
-                {
-                  label: 'LinkedIn',
-                  href: 'https://www.linkedin.com/in/amrlhakimii/',
-                  icon: (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-                    </svg>
-                  ),
-                },
-                {
-                  label: 'X / Twitter',
-                  href: 'https://x.com',
-                  icon: (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.747l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-                    </svg>
-                  ),
-                },
-                {
-                  label: 'Instagram',
-                  href: 'https://instagram.com/amrlhakimii',
-                  icon: (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
-                    </svg>
-                  ),
-                },
-                {
-                  label: 'Email',
-                  href: 'mailto:amirulxhakimi@gmail.com',
-                  icon: (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <rect width="20" height="16" x="2" y="4" rx="2"/>
-                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-                    </svg>
-                  ),
-                },
-              ].map(({ label, href, icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target={href.startsWith('mailto') ? undefined : '_blank'}
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="w-9 h-9 rounded-lg flex items-center justify-center text-[var(--text-sec)] hover:text-[var(--text-pri)] hover:bg-[rgba(var(--border-rgb),0.4)] transition-colors duration-150"
-                >
-                  {icon}
-                </a>
-              ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="shrink-0 w-full sm:w-60 space-y-3">
-            <div className="rounded-2xl overflow-hidden border border-[var(--border)] h-64 sm:h-[22rem]">
-              <img
-                src="/avatar.jpg"
-                alt="Amirul Hakimi"
-                className="w-full h-full object-cover object-top"
-              />
-            </div>
-            <div className="space-y-2">
-              {[
-                { src: '/arsenal.png', alt: 'Arsenal', title: 'Arsenal FC', sub: 'Die-hard gooner' },
-                { src: '/merccedes.png', alt: 'Mercedes', title: 'Mercedes AMG F1', sub: 'Silver arrows' },
-              ].map(({ src, alt, title, sub }) => (
-                <div key={title} className="flex items-center gap-3">
-                  <span className="w-9 h-7 rounded bg-white flex items-center justify-center shrink-0">
-                    <img src={src} alt={alt} className="w-6 h-4 object-contain" />
-                  </span>
-                  <p className="text-xs text-[var(--text-pri)]">{title}<span className="text-[var(--muted)]"> · {sub}</span></p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-        </div>
-      </header>
-
-      <section className="fade-up fade-up-2">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-6 border-t border-[var(--border)]">
+      <Reveal as="section">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 pt-8 border-t border-[var(--border)]">
           {STATS.map(({ value, label }) => (
             <AnimatedStat key={label} value={value} label={label} />
           ))}
         </div>
+      </Reveal>
+
+      <RoleSwap lead="Now you see" items={SWAP} />
+
+      <section>
+        <WordReveal
+          className="font-serif max-w-[22ch]"
+          style={{ fontSize: 'clamp(2.25rem, 6vw, 4.25rem)', lineHeight: 1.05, letterSpacing: '-0.03em', fontWeight: 500 }}
+          text="Software engineer turned cybersecurity technologist. I design, shoot and edit on the side."
+          accent={['cybersecurity']}
+        />
       </section>
 
+      <WorkTrack />
 
-
-      <section className="fade-up fade-up-3">
-        <p className="font-serif max-w-[22ch]" style={{ fontSize: 'clamp(2rem, 5.5vw, 3.5rem)', lineHeight: 1.05, letterSpacing: '-0.025em', fontWeight: 500 }}>
-          Software engineer turned <span style={{ color: 'var(--accent)' }}>cybersecurity</span> technologist. I design, shoot and edit on the side.
-        </p>
-      </section>
-
-      <section className="fade-up fade-up-4 space-y-6">
-        <div className="flex items-baseline justify-between gap-4">
-          <SectionLabel>Selected work</SectionLabel>
-          <Link to="/projects" className="text-xs text-[var(--text-sec)] hover:text-[var(--accent)] transition-colors duration-150">All projects →</Link>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          {TEASER_PROJECTS.map(({ title, note, image }) => (
-            <Link key={title} to="/projects" className="group space-y-3">
-              <img src={image} alt={`${title} screenshot`} loading="lazy" className="w-full aspect-[4/3] object-cover object-top rounded-xl border border-[var(--border)] group-hover:border-[var(--border-hover)] transition-colors duration-150" />
-              <span className="block">
-                <span className="block font-serif text-xl text-[var(--text-pri)] group-hover:text-[var(--accent)] transition-colors duration-150">{title}</span>
-                <span className="block text-xs text-[var(--text-sec)] mt-1">{note}</span>
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="fade-up fade-up-5 space-y-8">
-        <div className="grid md:grid-cols-3 gap-8 border-t border-[var(--border)] pt-10">
-          {[
-            { n: '01', title: 'Engineering', body: 'React, TypeScript, C# and .NET, shipped through Docker and Azure. I joined Access as an Associate Project Coordinator and moved into real engineering work.' },
-            { n: '02', title: 'Security', body: 'Joining ExxonMobil as a Cybersecurity Technologist. A home SOC lab with Sigma and Splunk rules, mapped to MITRE ATT&CK and checked in Python.' },
-            { n: '03', title: 'Creative', body: 'Photographer since 2018, video editor, and founder of Blugrafix, my graphic design and jersey printing business.' },
-          ].map(({ n, title, body }) => (
-            <div key={n} className="space-y-2">
-              <p className="text-xs" style={{ fontFamily: 'ui-monospace, Consolas, monospace' }}><span className="text-[var(--accent)]">{n}</span> <span className="text-[var(--muted)]">{title}</span></p>
+      <section className="space-y-8">
+        <div className="grid md:grid-cols-3 gap-10 border-t border-[var(--border)] pt-12">
+          {ACTS.map(({ n, title, body }, i) => (
+            <Reveal key={n} delay={i * 0.12} className="space-y-3">
+              <p className="font-serif" style={{ fontSize: '4.5rem', lineHeight: 1, letterSpacing: '-0.04em', color: 'transparent', WebkitTextStroke: '1px var(--accent)' }}>{n}</p>
+              <p className="text-lg text-[var(--text-pri)]">{title}</p>
               <p className="text-sm text-[var(--text-sec)] leading-relaxed">{body}</p>
-            </div>
+            </Reveal>
           ))}
         </div>
-
-        <details className="group border-y border-[var(--border)]">
-          <summary className="flex items-center justify-between py-4 cursor-pointer list-none text-sm text-[var(--text-pri)] hover:text-[var(--accent)] transition-colors duration-150">
-            <span>Read the full story</span>
-            <span className="text-[var(--muted)] group-open:hidden" aria-hidden="true">+</span>
-            <span className="text-[var(--muted)] hidden group-open:inline" aria-hidden="true">−</span>
-          </summary>
-          <div className="pb-8 grid md:grid-cols-2 gap-x-10 gap-y-5 text-sm text-[var(--text-sec)] leading-relaxed">
-            <p>I'm a CS graduate from UiTM Tapah — First Class Honours in my diploma, <span className="text-[var(--text-pri)]">3.76 CGPA</span> on
-          the degree — who spent 2026 as a Software Engineer on the Workforce AI team at{' '}
-          <span className="text-[var(--text-pri)]">The Access Group APAC</span> and is joining{' '}
-          <span className="text-[var(--text-pri)]">ExxonMobil</span> in Kuala Lumpur this December as a
-          Cybersecurity Technologist - Advanced. I didn't start at Access as an engineer, though:
-          I came in as an Associate Project Coordinator, and got handed real engineering work
-          once it was clear I could do it.</p>
-            <p>Day to day that means <span className="text-[var(--text-pri)]">React and TypeScript</span> on the frontend, <span className="text-[var(--text-pri)]">C#/.NET and Node.js</span> on
-          the backend, deployed through Docker and Azure. My final-year project paired a React
-          Native iOS app with a MySQL-backed web dashboard for QR attendance tracking — mobile
-          and web, same as most of what I still build. Lately I'm pulling AI further into the
-          actual workflow, not just the autocomplete — prompt engineering and LLM integration
-          as part of how things actually ship.</p>
-            <p>The next chapter is <span className="text-[var(--text-pri)]">cybersecurity</span>. Working on PolicyIQ, a
-          governance, risk and compliance platform, got me thinking about the defending side, so I'm
-          learning it properly: networking basics, reading logs, and a home{' '}
-          <span className="text-[var(--text-pri)]">SOC detection lab</span> where I write Sigma and Splunk
-          rules, map them to MITRE ATT&CK, and automate checks in Python. Still early, still learning in public.</p>
-            <p>Before any of this was a job title, I was cutting video. I interned at <span className="text-[var(--text-pri)]">Rev Media
-          Group & Media Prima</span>, directing and editing OBTV — a nightly TV9 show — and working
-          videographer and gaffer for OhBulan!'s YouTube podcast. I also shot events for VOCKET,
-          including Hausboom Music 2023 and Aina Abdul's concert press conference.</p>
-            <p>On the side, I run <span className="text-[var(--text-pri)]">Blugrafix</span> — my own graphic design and jersey sublimation
-          business — and I've shot weddings, corporate events, and product launches as a
-          freelance photographer since 2018. I also spent four years volunteering as a designer
-          for Youths.My.</p>
-            <p>What keeps me interested in engineering is the layer underneath the interface —
-            how an API is actually structured, how an auth model holds up under real load, how
-            a build gets from a laptop to production without anyone babysitting it. Stack
-            details are below; AI tooling is folding into that same layer now, not sitting
-            beside it as a novelty.</p>
-            <p><span className="text-[var(--text-pri)]">Photography</span> is the constant — finding the right frame still feels the same as it
-            did before any of it paid. <span className="text-[var(--text-pri)]">Design</span> lives right next to it, from brand identities to
-            print-ready jersey art. Truth is I mess around in VS Code more than After Effects —
-            side projects are as much a hobby as anything creative on this page.</p>
-            <p>Culturally: I follow <span className="text-[var(--text-pri)]">Arsenal</span> religiously — the kind of fan that watches every match,
-            checks the lineup 30 minutes before kickoff, and feels physical pain during injury time.
-            I also follow <span className="text-[var(--text-pri)]">Formula 1</span> closely, specifically Mercedes AMG Petronas. The overlap between
-            race strategy, engineering, and split-second decision-making genuinely fascinates me.</p>
-            <p>Other things I enjoy: good playlists, discovering new music, and <span className="text-[var(--text-pri)]">videography</span> — especially
-            the editing side. I find the narrative structure of a well-cut video as satisfying as shipping
-            clean code.</p>
-          </div>
-        </details>
+        <Reveal><FullStory /></Reveal>
       </section>
 
-      <section className="fade-up fade-up-4">
+      <Reveal as="section">
         <div className="rounded-xl overflow-hidden border border-[var(--border)]" style={{ background: 'rgba(10,15,28,0.8)' }}>
           <div className="flex items-center gap-2 px-4 py-3 border-b border-white/10">
             <span className="w-3 h-3 rounded-full bg-[#ff5f57]" />
             <span className="w-3 h-3 rounded-full bg-[#febc2e]" />
             <span className="w-3 h-3 rounded-full bg-[#28c840]" />
-            <span className="ml-3 text-xs text-[#98a1b6]" style={{ fontFamily: 'ui-monospace, Consolas, monospace' }}>zsh — amrlhakimii</span>
+            <span className="ml-3 text-xs text-[#98a1b6]" style={{ fontFamily: MONO }}>zsh — amrlhakimii</span>
           </div>
-          <div className="px-4 py-4 space-y-3">
+          <Stagger className="px-4 py-4 space-y-3" gap={0.25}>
             {terminal.map(({ prompt, out }) => (
-              <div key={prompt}>
-                <p className="text-xs" style={{ fontFamily: 'ui-monospace, Consolas, monospace', color: '#f0f0db' }}>{prompt}</p>
-                <p className="text-xs mt-1 pl-2" style={{ fontFamily: 'ui-monospace, Consolas, monospace', color: '#acbac4' }}>→ {out}</p>
-              </div>
+              <StaggerItem key={prompt}>
+                <p className="text-xs" style={{ fontFamily: MONO, color: '#f0f0db' }}>{prompt}</p>
+                <p className="text-xs mt-1 pl-2" style={{ fontFamily: MONO, color: '#acbac4' }}>→ {out}</p>
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         </div>
-      </section>
+      </Reveal>
 
-      <section className="fade-up fade-up-6 space-y-6">
-        <div className="flex items-baseline justify-between gap-4">
+      <section className="space-y-8">
+        <Reveal className="flex items-baseline justify-between gap-4">
           <SectionLabel>Behind the lens</SectionLabel>
           <Link to="/photography" className="text-xs text-[var(--text-sec)] hover:text-[var(--accent)] transition-colors duration-150">All photography →</Link>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {TEASER_PHOTOS.map((src, i) => (
-            <Link key={src} to="/photography">
-              <img src={src} alt="" loading="lazy" className={`w-full object-cover rounded-xl border border-[var(--border)] hover:border-[var(--border-hover)] transition-colors duration-150 ${i % 2 === 0 ? 'aspect-[3/4]' : 'aspect-[4/5]'}`} />
-            </Link>
+        </Reveal>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-10">
+          {TEASER_PHOTOS.map(({ src, speed }, i) => (
+            <Parallax key={src} speed={speed}>
+              <Link to="/photography" className="group block overflow-hidden rounded-xl border border-[var(--border)] hover:border-[var(--border-hover)] transition-colors duration-150">
+                <img src={src} alt="" loading="lazy" className={`w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110 ${i % 2 === 0 ? 'aspect-[3/4]' : 'aspect-[4/5]'}`} />
+              </Link>
+            </Parallax>
           ))}
         </div>
       </section>
 
-      <section className="fade-up fade-up-7 grid md:grid-cols-[10rem_1fr] gap-4 md:gap-10">
+      <section className="grid md:grid-cols-[10rem_1fr] gap-4 md:gap-10">
         <div className="md:sticky md:top-6 self-start"><SectionLabel>Stack</SectionLabel></div>
-        <div className="space-y-3 min-w-0">
-        <div className="space-y-5">
+        <div className="space-y-5 min-w-0">
           {STACK_GROUPS.map(({ label, files }) => (
             <div key={label} className="space-y-2">
               <p className="text-xs text-[var(--muted)]">{label}</p>
-              <div className="flex flex-wrap gap-2">
+              <Stagger className="flex flex-wrap gap-2" gap={0.03}>
                 {files.map((file) => (
-                  <div key={file} className="w-10 h-10 rounded-lg border border-[var(--border)] bg-white flex items-center justify-center">
-                    <img src={`/skills/${file}.svg`} alt={STACK_NAME[file] ?? file} title={STACK_NAME[file] ?? file} loading="lazy" className="w-6 h-6 object-contain" />
-                  </div>
+                  <StaggerItem key={file}>
+                    <div className="w-10 h-10 rounded-lg border border-[var(--border)] bg-white flex items-center justify-center transition-transform duration-150 hover:-translate-y-1 hover:scale-110">
+                      <img src={`/skills/${file}.svg`} alt={STACK_NAME[file] ?? file} title={STACK_NAME[file] ?? file} loading="lazy" className="w-6 h-6 object-contain" />
+                    </div>
+                  </StaggerItem>
                 ))}
-              </div>
+              </Stagger>
             </div>
           ))}
         </div>
-        </div>
       </section>
 
-      <section className="fade-up fade-up-9 space-y-10">
-        <div className="space-y-3">
+      <section className="space-y-12">
+        <Reveal className="space-y-3">
           <SectionLabel>Work with me</SectionLabel>
           <h2 className="font-serif" style={{ fontSize: 'clamp(2.5rem, 8vw, 5rem)', lineHeight: 0.95, letterSpacing: '-0.035em', fontWeight: 500 }}>
             <span style={{ color: 'var(--accent)' }}>Jack</span> of all trades.
@@ -405,15 +563,11 @@ export default function About() {
           <p className="text-sm text-[var(--text-sec)] max-w-prose">
             Five suits and a wildcard. I'd rather know how the whole thing fits together than only one corner of it.
           </p>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4 sm:flex sm:justify-center sm:gap-0 sm:pt-6 sm:pb-4">
-          {HAND.map((card, i) => (
-            <PlayingCard key={card.title} {...card} rotate={HAND_ROTATE[i]} />
-          ))}
-          <JokerCard rotate={HAND_ROTATE[HAND.length]} caption="wildcard" />
-        </div>
+        </Reveal>
+        <DealtHand />
       </section>
+
+      <PickACard />
 
     </div>
   )

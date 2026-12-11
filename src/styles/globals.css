@@ -60,6 +60,8 @@
     font-family: "Glacial Indifference", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     transition: background-color 0.2s ease, color 0.2s ease;
+    /* Pinned scroll sections move content under the anchor; anchoring would yank the page back. */
+    overflow-anchor: none;
   }
 
   body {
@@ -166,4 +168,36 @@
   --border-hover: rgba(255, 255, 255, 0.7);
   --border-rgb: 255, 255, 255;
   color: var(--text-pri);
+}
+
+/* ── Scroll show (home page) ─────────────────────────────────────────────────── */
+/* Breaks out of the 960px container to span the whole window. */
+.full-bleed {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+
+/* Uses `translate`, not `transform`, so it stacks with scroll-driven transforms. */
+@keyframes suitFloat {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -14px; }
+}
+.suit-float { animation: suitFloat 7s ease-in-out infinite; }
+
+@keyframes scrollHint {
+  0%   { transform: scaleY(0); transform-origin: top; }
+  50%  { transform: scaleY(1); transform-origin: top; }
+  51%  { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+.scroll-hint { animation: scrollHint 1.8s cubic-bezier(0.6, 0, 0.4, 1) infinite; }
+
+@keyframes livePing {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+  100% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); }
+}
+.sec-dot-live { animation: livePing 1.8s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .suit-float, .scroll-hint, .sec-dot-live { animation: none; }
 }
