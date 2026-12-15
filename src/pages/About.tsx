@@ -72,7 +72,7 @@ function AnimatedStat({ value, label }: { value: string; label: string }) {
 
 const terminal = [
   { prompt: '$ whoami',      out: 'amirul hakimi — cs graduate · full-stack dev · designer · photographer' },
-  { prompt: '$ cat role.txt', out: 'Cybersecurity Technologist - Advanced @ ExxonMobil from Dec 2026 · previously Software Engineer @ Workforce AI, The Access Group' },
+  { prompt: '$ cat role.txt', out: 'Cybersecurity Technologist - Advanced @ ExxonMobil since 14 Dec 2026 · previously Software Engineer @ Workforce AI, The Access Group' },
   { prompt: '$ cat building.txt', out: 'SOC Detection Lab · Dewasa 101 (AWS infra) · QR Attendance FYP · VoltaList · PapVision (freelance) · Blugrafix · more side projects' },
   { prompt: '$ cat open_to.txt', out: 'cybersecurity · AI engineering · full-stack freelance · freelance design · photography gigs' },
 ]
@@ -128,7 +128,7 @@ const TEASER_PHOTOS = [
 
 const ACTS = [
   { n: '01', title: 'Engineering', body: 'React, TypeScript, C# and .NET, shipped through Docker and Azure. I joined Access as an Associate Project Coordinator and moved into real engineering work.' },
-  { n: '02', title: 'Security', body: 'Joining ExxonMobil as a Cybersecurity Technologist. A home SOC lab with Sigma and Splunk rules, mapped to MITRE ATT&CK and checked in Python.' },
+  { n: '02', title: 'Security', body: 'Cybersecurity Technologist at ExxonMobil since December 2026. A home SOC lab with Sigma and Splunk rules, mapped to MITRE ATT&CK and checked in Python.' },
   { n: '03', title: 'Creative', body: 'Photographer since 2018, video editor, and founder of Blugrafix, my graphic design and jersey printing business.' },
 ]
 
@@ -186,16 +186,28 @@ function Hero() {
                   </span>
                 </h1>
                 <motion.p className="text-base sm:text-lg text-[var(--text-sec)] max-w-prose" {...enter(0.7)}>
-                  Software engineer in Malaysia, moving into cybersecurity. I also design, shoot and edit.
+                  Software engineer turned cybersecurity technologist in Malaysia. I also design, shoot and edit.
                 </motion.p>
               </div>
 
               <motion.p className="text-sm text-[var(--text-sec)]" {...enter(0.8)}>{ROLES.join(' · ')}</motion.p>
 
-              <motion.p className="flex items-start gap-2 text-sm text-[var(--text-pri)]" {...enter(0.9)}>
-                <span className="sec-dot sec-dot-live mt-1.5 shrink-0" aria-hidden="true" />
-                Joining ExxonMobil as Cybersecurity Technologist - Advanced, Dec 2026
-              </motion.p>
+              <motion.div {...enter(0.9)}>
+                <Link
+                  to="/career"
+                  className="inline-flex items-center gap-3 max-w-full rounded-xl border border-[var(--border)] hover:border-[var(--border-hover)] bg-[rgba(var(--border-rgb),0.12)] p-2.5 pr-4 transition-colors duration-150"
+                >
+                  <span className="w-11 h-11 rounded-lg bg-white flex items-center justify-center shrink-0 overflow-hidden" aria-hidden="true">
+                    <img src="/logos/exxonmobil.svg" alt="" className="w-full h-full object-contain p-1" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-base font-medium leading-snug text-[var(--text-pri)]">Now at ExxonMobil</span>
+                    <span className="block text-sm leading-snug text-[var(--text-sec)]">
+                      Cybersecurity Technologist - Advanced, since 14 Dec 2026
+                    </span>
+                  </span>
+                </Link>
+              </motion.div>
 
               <motion.div className="flex items-center gap-3 flex-wrap" {...enter(1)}>
                 <a

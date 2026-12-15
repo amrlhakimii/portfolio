@@ -83,7 +83,7 @@ doc.fontSize(24).font('Helvetica-Bold').fillColor(BLK)
   .text('AMIRUL HAKIMI', 0, doc.y, { width: PW, align: 'center' })
 
 doc.fontSize(10.5).font('Helvetica').fillColor(DARK)
-  .text('FULL-STACK DEVELOPER', 0, doc.y + 3, { width: PW, align: 'center', characterSpacing: 0.6 })
+  .text('CYBERSECURITY TECHNOLOGIST', 0, doc.y + 3, { width: PW, align: 'center', characterSpacing: 0.6 })
 
 doc.moveDown(0.45)
 hLine(doc.y)
@@ -95,7 +95,7 @@ doc.fontSize(8.5).font('Helvetica').fillColor(MUTE)
 
 doc.moveDown(0.9)
 doc.fontSize(8.5).font('Helvetica').fillColor(GRAY)
-  .text('Final-year Computer Science student (CGPA 3.76) with 7+ years of freelance experience across full-stack development, graphic design, and photography. Interned as Associate Project Coordinator / Associate Software Engineer at The Access Group APAC, where I built AI-powered internal automation tools for the Professional Services and SHR teams, was absorbed into a permanent Software Engineer role with the Workforce AI team, and will join ExxonMobil as a Cybersecurity Technologist - Advanced in December 2026.',
+  .text('Computer Science graduate (CGPA 3.76) with 7+ years of freelance experience across full-stack development, graphic design, and photography. Interned as Associate Project Coordinator / Associate Software Engineer at The Access Group APAC, where I built AI-powered internal automation tools for the Professional Services and SHR teams, was absorbed into a permanent Software Engineer role with the Workforce AI team, and joined ExxonMobil as a Cybersecurity Technologist - Advanced in December 2026.',
     L, doc.y, { width: W, lineGap: 2, align: 'justify' })
 
 // ── AREA OF EXPERTISE ─────────────────────────────────────────────────────────
@@ -122,13 +122,13 @@ boldBullet('Absorbed to Permanent Software Engineer', 'Promoted from intern to a
 boldBullet('SOC Detection Lab', 'Sigma/SPL rules and a tested Python detector for 5 attacker techniques, mapped to MITRE ATT&CK.')
 boldBullet('Flightpath Automation Tool', 'Built an internal app at The Access Group APAC that auto-generates structured client welcome emails by joining two FocalPoint data sources — eliminating a manual copy-paste process for the Professional Services team.')
 boldBullet('PO Ticketing System & SHR Timesheet Log', 'Built an office-wide ticketing system for the PO Team and a global timesheet logging tool rolled out across APAC, EMEA, and the Americas for the SHR team.')
-boldBullet('First Class Diploma, 3.76 Degree CGPA', "Graduated First Class Honours (CGPA 3.54) in Diploma of Computer Science and currently maintaining a CGPA of 3.76 in the Bachelor's degree.")
+boldBullet('First Class Diploma, 3.76 Degree CGPA', "Graduated First Class Honours (CGPA 3.54) in Diploma of Computer Science and completed the Bachelor's degree with a CGPA of 3.76.")
 boldBullet('7+ Years Freelancing', 'Running Blugrafix (graphic design & jersey printing) since 2019, shooting as a freelance photographer since 2018, and delivering full-stack client builds since 2025 — end to end.')
 
 // ── PROFESSIONAL EXPERIENCE ───────────────────────────────────────────────────
 section('Professional Experience')
 
-job('Cybersecurity Technologist - Advanced,  ExxonMobil, Kuala Lumpur', 'Starts 14 Dec 2026', [
+job('Cybersecurity Technologist - Advanced,  ExxonMobil, Kuala Lumpur', '14 Dec 2026 – Present', [
   'Role scope: detect, investigate, and respond to cyber threats across on-premises and cloud systems; monitor security events and incidents.',
   'Support SIEM, EDR, and network security tooling, vulnerability management, and firewall policy; tune monitoring and alerting as code.',
 ])
@@ -207,8 +207,8 @@ boldBullet('Activities', 'President of Photography Club, SMK Jitra (2020–2021)
 
 // ── EDUCATION ─────────────────────────────────────────────────────────────────
 section('Education')
-edu('Bachelor of Computer Science (Honours) — CS230', 'UiTM Kampus Tapah, Perak', '2024 – Present', [
-  'CGPA: 3.76 · Semester 7',
+edu('Bachelor of Computer Science (Honours) — CS230', 'UiTM Kampus Tapah, Perak', '2024 – 2026', [
+  'CGPA: 3.76',
   'FYP: QR-based attendance system — React Native (iOS) + React web dashboard, MySQL, Firebase.',
 ])
 edu('Diploma in Computer Science — CS110, First Class Honours', 'UiTM Kampus Sungai Petani', '2021 – 2024', [

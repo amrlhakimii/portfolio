@@ -199,7 +199,7 @@ doc.fontSize(12).font('Helvetica-Bold').fillColor(SB_TEXT)
 sy = doc.y + 2
 
 doc.fontSize(7.5).font('Helvetica').fillColor(SB_ACCENT)
-  .text('Full-Stack Developer', 0, sy, { width: SB_W, align: 'center', characterSpacing: 0.5 })
+  .text('Cybersecurity Technologist', 0, sy, { width: SB_W, align: 'center', characterSpacing: 0.5 })
 sy = doc.y + 3
 
 doc.moveTo(20, sy).lineTo(SB_W - 20, sy).strokeColor(SB_RULE).lineWidth(0.5).stroke()
@@ -251,7 +251,7 @@ doc.fontSize(20).font('Helvetica-Bold').fillColor(BLK)
 my += doc.currentLineHeight(true) + 2
 
 doc.fontSize(9.5).font('Helvetica').fillColor(TEAL)
-  .text('Full-Stack Developer  ·  AI Engineering  ·  Malaysia', MX, my, { lineBreak: false })
+  .text('Cybersecurity Technologist  ·  Full-Stack Developer  ·  Malaysia', MX, my, { lineBreak: false })
 my += doc.currentLineHeight(true) + 5
 
 doc.moveTo(MX, my).lineTo(MX + MW, my).strokeColor(RULE).lineWidth(0.5).stroke()
@@ -260,7 +260,7 @@ my += 9
 // ── Summary
 doc.fontSize(8).font('Helvetica').fillColor(GRAY)
   .text(
-    'Final-year Computer Science student (CGPA 3.76) with 7+ years of freelance experience across full-stack development, graphic design, and photography. Interned as Associate Project Coordinator / Associate Software Engineer at The Access Group APAC, where I built AI-powered internal automation tools for the Professional Services and SHR teams, was absorbed into a permanent Software Engineer role with the Workforce AI team, and will join ExxonMobil as a Cybersecurity Technologist - Advanced in December 2026.',
+    'Computer Science graduate (CGPA 3.76) with 7+ years of freelance experience across full-stack development, graphic design, and photography. Interned as Associate Project Coordinator / Associate Software Engineer at The Access Group APAC, where I built AI-powered internal automation tools for the Professional Services and SHR teams, was absorbed into a permanent Software Engineer role with the Workforce AI team, and joined ExxonMobil as a Cybersecurity Technologist - Advanced in December 2026.',
     MX, my, { width: MW, lineGap: 2, align: 'justify' }
   )
 my = doc.y + 4
@@ -268,7 +268,7 @@ my = doc.y + 4
 // ── Professional Experience
 mainSection('Professional Experience')
 
-mainJob('Cybersecurity Technologist - Advanced,  ExxonMobil, Kuala Lumpur', 'Starts 14 Dec 2026', [
+mainJob('Cybersecurity Technologist - Advanced,  ExxonMobil, Kuala Lumpur', '14 Dec 2026 – Present', [
   'Role scope: detect, investigate, and respond to cyber threats across on-premises and cloud systems; monitor security events and incidents.',
   'Support SIEM, EDR, and network security tooling, vulnerability management, and firewall policy; tune monitoring and alerting as code.',
 ])
@@ -326,15 +326,15 @@ mainBoldBullet('Flightpath Automation Tool',
 mainBoldBullet('PO Ticketing System & SHR Timesheet Log',
   'Built an office-wide ticketing system for the PO Team and a global timesheet logging tool rolled out across APAC, EMEA, and the Americas for the SHR team.')
 mainBoldBullet('First Class Diploma, 3.76 Degree CGPA',
-  "Graduated First Class Honours (CGPA 3.54) in Diploma; currently maintaining CGPA 3.76 in the Bachelor's degree.")
+  "Graduated First Class Honours (CGPA 3.54) in Diploma; completed the Bachelor's degree with CGPA 3.76.")
 mainBoldBullet('7+ Years Freelancing',
   'Running Blugrafix since 2019, freelance photography since 2018, and full-stack client work since 2025 — managing scope, design, and deployment end to end.')
 
 // ── Education
 mainSection('Education')
 
-mainEdu('Bachelor of Computer Science (Honours) — CS230', 'UiTM Kampus Tapah, Perak', '2024 – Present', [
-  'CGPA: 3.76 · Semester 7',
+mainEdu('Bachelor of Computer Science (Honours) — CS230', 'UiTM Kampus Tapah, Perak', '2024 – 2026', [
+  'CGPA: 3.76',
   'FYP: QR-based attendance system — React Native (iOS) + React web dashboard, MySQL, Firebase.',
 ])
 mainEdu('Diploma in Computer Science — CS110, First Class Honours', 'UiTM Kampus Sungai Petani', '2021 – 2024', [

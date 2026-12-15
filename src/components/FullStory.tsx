@@ -10,9 +10,9 @@ export default function FullStory() {
     <div className="pb-8 grid md:grid-cols-2 gap-x-10 gap-y-5 text-sm text-[var(--text-sec)] leading-relaxed">
       <p>I'm a CS graduate from UiTM Tapah — First Class Honours in my diploma, <span className="text-[var(--text-pri)]">3.76 CGPA</span> on
     the degree — who spent 2026 as a Software Engineer on the Workforce AI team at{' '}
-    <span className="text-[var(--text-pri)]">The Access Group APAC</span> and is joining{' '}
-    <span className="text-[var(--text-pri)]">ExxonMobil</span> in Kuala Lumpur this December as a
-    Cybersecurity Technologist - Advanced. I didn't start at Access as an engineer, though:
+    <span className="text-[var(--text-pri)]">The Access Group APAC</span> and now works at{' '}
+    <span className="text-[var(--text-pri)]">ExxonMobil</span> in Kuala Lumpur as a
+    Cybersecurity Technologist - Advanced, since 14 December 2026. I didn't start at Access as an engineer, though:
     I came in as an Associate Project Coordinator, and got handed real engineering work
     once it was clear I could do it.</p>
       <p>Day to day that means <span className="text-[var(--text-pri)]">React and TypeScript</span> on the frontend, <span className="text-[var(--text-pri)]">C#/.NET and Node.js</span> on
@@ -21,7 +21,7 @@ export default function FullStory() {
     and web, same as most of what I still build. Lately I'm pulling AI further into the
     actual workflow, not just the autocomplete — prompt engineering and LLM integration
     as part of how things actually ship.</p>
-      <p>The next chapter is <span className="text-[var(--text-pri)]">cybersecurity</span>. Working on PolicyIQ, a
+      <p>The current chapter is <span className="text-[var(--text-pri)]">cybersecurity</span>. Working on PolicyIQ, a
     governance, risk and compliance platform, got me thinking about the defending side, so I'm
     learning it properly: networking basics, reading logs, and a home{' '}
     <span className="text-[var(--text-pri)]">SOC detection lab</span> where I write Sigma and Splunk

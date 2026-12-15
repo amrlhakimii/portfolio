@@ -12,18 +12,21 @@ interface Milestone {
   logo?: string
   tags?: string[]
   current?: boolean
+  highlight?: boolean
 }
 
 const timeline: Milestone[] = [
   {
     title: 'Cybersecurity Technologist - Advanced',
     organization: 'ExxonMobil, Kuala Lumpur',
-    period: 'Starts 14 Dec 2026',
-    description: 'Joining the IT Enterprise Security team at ExxonMobil\'s global business and technology center in Kuala Lumpur, which supports the company\'s Upstream, Product Solutions and Low Carbon Solutions businesses worldwide. The role is to identify, detect, protect against, and respond to cyber threats across on-premises and cloud systems, keeping data confidential, intact, and available. Day to day that means monitoring, supporting, and investigating security events and incidents; supporting cyber and network security tools; vulnerability management and testing; threat intelligence; managing external network connections and firewall policy; and tuning monitoring and alerting, coding the changes into production. It also means working with other teams and vendors to apply security best practice, and raising security awareness. A deliberate move from building software into defending it — preparing with a hands-on SOC detection lab (Sigma and Splunk rules, Python log analysis, MITRE ATT&CK mapping).',
+    period: '14 Dec 2026 — present',
+    description: 'Part of the IT Enterprise Security team at ExxonMobil\'s global business and technology center in Kuala Lumpur, which supports the company\'s Upstream, Product Solutions and Low Carbon Solutions businesses worldwide. The role is to identify, detect, protect against, and respond to cyber threats across on-premises and cloud systems, keeping data confidential, intact, and available. Day to day that means monitoring, supporting, and investigating security events and incidents; supporting cyber and network security tools; vulnerability management and testing; threat intelligence; managing external network connections and firewall policy; and tuning monitoring and alerting, coding the changes into production. It also means working with other teams and vendors to apply security best practice, and raising security awareness. A deliberate move from building software into defending it — prepared for with a hands-on SOC detection lab (Sigma and Splunk rules, Python log analysis, MITRE ATT&CK mapping).',
     type: 'work',
     logoInitials: 'XOM',
     logo: '/logos/exxonmobil.svg',
     tags: ['IT Enterprise Security', 'threat detection', 'incident response', 'security monitoring', 'vulnerability management', 'threat intelligence', 'firewall policy', 'SIEM', 'MITRE ATT&CK', 'Python', 'cloud security'],
+    current: true,
+    highlight: true,
   },
   {
     title: 'Software Engineer',
@@ -228,7 +231,10 @@ export default function Career() {
                 const id = `${item.title}|${item.organization}|${item.period}`
                 const isOpen = expanded === id
                 return (
-                  <li key={id} className="border-t border-[var(--border)]">
+                  <li
+                    key={id}
+                    className={`border-t border-[var(--border)] ${item.highlight ? 'bg-[rgba(var(--border-rgb),0.3)] -mx-3 px-3 sm:-mx-4 sm:px-4 rounded-t-lg' : ''}`}
+                  >
                     <button
                       type="button"
                       aria-expanded={isOpen}
@@ -253,7 +259,11 @@ export default function Career() {
                         <span className="min-w-0">
                         <span className="block font-serif text-lg leading-snug text-[var(--text-pri)] group-hover:text-[var(--accent)] transition-colors duration-150">
                           {item.title}
-                          {item.current && <span className="ml-2 font-sans text-xs text-[var(--sec)]">· now</span>}
+                          {item.current && (
+                            <span className={`ml-2 font-sans text-[var(--sec)] ${item.highlight ? 'text-sm font-medium' : 'text-xs'}`}>
+                              · {item.highlight ? 'current role' : 'now'}
+                            </span>
+                          )}
                         </span>
                         <span className="block text-sm text-[var(--text-sec)]">{item.organization}</span>
                         </span>

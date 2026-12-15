@@ -50,7 +50,7 @@ const funFacts = [
   'First Class Honours in Diploma CS (CGPA 3.54)',
   'Does best work after midnight',
   'Handed a cross-team AI project as an intern at Access Group',
-  'Moving from building software to defending it — cybersecurity at ExxonMobil',
+  'Moved from building software to defending it — cybersecurity at ExxonMobil',
   'Building a home SOC lab: Sigma rules, Splunk searches, Python log analysis',
   'Shipped PWA + Google Auth + push notifications in one Hootang update',
   'Uses Claude Code daily to ship faster',
@@ -61,7 +61,7 @@ const identity = [
   { label: 'alias',     value: 'kimi · amrlhakimii' },
   { label: 'based',     value: 'Jitra, Kedah, Malaysia' },
   { label: 'role',      value: 'CS Graduate · Software Engineer turned Cybersecurity Technologist - Advanced · Designer · Photographer · Videographer & Editor' },
-  { label: 'currently', value: 'Joining ExxonMobil (Kuala Lumpur) as Cybersecurity Technologist - Advanced · Dec 2026' },
+  { label: 'currently', value: 'Cybersecurity Technologist - Advanced at ExxonMobil (Kuala Lumpur) · since 14 Dec 2026' },
   { label: 'email',     value: 'amirulxhakimi@gmail.com', href: 'mailto:amirulxhakimi@gmail.com' },
 ]
 
